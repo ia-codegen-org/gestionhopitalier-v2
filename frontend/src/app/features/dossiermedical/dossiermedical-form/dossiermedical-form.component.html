@@ -1,0 +1,88 @@
+<div class="modal-form">
+
+  <div class="modal-header">
+    <h2 class="modal-title">
+      {{ isReadOnly ? 'Consulter' : (isEditMode ? 'Modifier' : 'Ajouter') }} DossierMedical
+    </h2>
+    <button class="modal-close" (click)="onCancel()" type="button">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="loading-container" *ngIf="isLoading">
+    <mat-icon style="animation: spin 1s linear infinite; color: #023773;">sync</mat-icon>
+    <p>Chargement...</p>
+  </div>
+
+  <form [formGroup]="form"
+        (ngSubmit)="onSubmit()"
+        *ngIf="!isLoading"
+        class="form-body">
+
+      <div class="form-field-full">
+        <label class="field-label" for="dateEntree">Date Entree *</label>
+        <mat-form-field class="form-field-full" appearance="outline">
+          <input matInput [matDatepicker]="pickerdateEntree"
+                 formControlName="dateEntree"
+                 id="dateEntree"
+                 placeholder="Insérer une date">
+          <mat-datepicker-toggle matIconSuffix [for]="pickerdateEntree"></mat-datepicker-toggle>
+          <mat-datepicker #pickerdateEntree></mat-datepicker>
+          <mat-error *ngIf="isInvalid('dateEntree')">{{ getErrorMessage('dateEntree') }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="form-field-full">
+        <label class="field-label" for="numeroLicence">Numero Licence *</label>
+        <mat-form-field class="form-field-full" appearance="outline">
+          <input matInput
+                 formControlName="numeroLicence"
+                 id="numeroLicence"
+                 placeholder="Insérer numero licence">
+          <mat-error *ngIf="isInvalid('numeroLicence')">{{ getErrorMessage('numeroLicence') }}</mat-error>
+        </mat-form-field>
+      </div>
+      <div class="form-field-full">
+        <label class="field-label" for="statut">Statut *</label>
+        <mat-form-field class="form-field-full" appearance="outline">
+          <input matInput
+                 formControlName="statut"
+                 id="statut"
+                 placeholder="Insérer statut">
+          <mat-error *ngIf="isInvalid('statut')">{{ getErrorMessage('statut') }}</mat-error>
+        </mat-form-field>
+      </div>
+      <!-- ✅ Champ medecin auto-rempli si rôle = Medecin -->
+      <div class="form-field-full"
+           *ngIf="!isAutoFilled_medecin">
+        <label class="field-label" for="medecinId">Medecin *</label>
+        <mat-form-field class="form-field-full" appearance="outline">
+          <mat-select formControlName="medecinId"
+                      id="medecinId"
+                      placeholder="Choisir medecin">
+            <mat-option *ngFor="let item of medecinList"
+                        [value]="item.id">
+              {{ item.nom }} {{ item.prenom }}
+            </mat-option>
+          </mat-select>
+          <mat-error *ngIf="isInvalid('medecinId')">{{ getErrorMessage('medecinId') }}</mat-error>
+        </mat-form-field>
+      </div>
+    <div class="form-actions">
+      <button type="button" class="btn-cancel" (click)="onCancel()">
+        Annuler
+      </button>
+      <button type="submit"
+              class="btn-save"
+              *ngIf="!isReadOnly"
+              [disabled]="isLoading">
+        {{ isEditMode ? 'Modifier' : 'Enregistrer' }}
+      </button>
+      <div *ngIf="isReadOnly" class="read-only-badge">
+        <mat-icon>visibility</mat-icon>
+        <span>Mode consultation</span>
+      </div>
+    </div>
+
+  </form>
+
+</div>
